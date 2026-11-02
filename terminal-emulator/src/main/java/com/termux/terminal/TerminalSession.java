@@ -43,7 +43,7 @@ public final class TerminalSession extends TerminalOutput {
      * terminal emulator.
      */
     final ByteQueue mProcessToTerminalIOQueue = new ByteQueue(64 * 1024);
-    /** Whether a {@link #MSG_NEW_INPUT} wakeup is already queued for the main thread. */
+    /** Whether a {@link #MSG_NEW_INPUT} wakeup is queued for the main thread. */
     private final AtomicBoolean mNewInputMessagePending = new AtomicBoolean();
     /**
      * A queue written to from the main thread due to user interaction, and read by another thread which forwards by
