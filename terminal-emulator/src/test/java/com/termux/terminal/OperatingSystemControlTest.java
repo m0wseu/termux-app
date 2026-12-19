@@ -144,9 +144,12 @@ public class OperatingSystemControlTest extends TerminalTestCase {
 	}
 
 	public void testOsc52SmallPayloadIsConsumed() {
-		// OSC 52 small payload must be consumed as OSC and must not leak onto the screen.
+
+		// Small OSC 52 payload (reporter's working case in
+		// https://github.com/termux/termux-app/issues/5324) must be consumed
+		// as OSC and must not leak onto the screen.
 		byte[] payload = new byte[6000];
-        Arrays.fill(payload, (byte) 'X');
+		for (int i = 0; i < payload.length; i++) payload[i] = 'X';
 		String base64 = java.util.Base64.getEncoder().encodeToString(payload);
 
 		withTerminalSized(10, 5);
