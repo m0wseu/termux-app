@@ -134,9 +134,7 @@ public class TextSelectionCursorController implements CursorController {
 
                 switch (item.getItemId()) {
                     case ACTION_COPY:
-                        String selectedText = getSelectedText();
-                        terminalView.mTermSession.onCopyTextToClipboard(selectedText);
-                        terminalView.stopTextSelectionMode();
+                        terminalView.copySelectionToClipboard();
                         break;
                     case ACTION_PASTE:
                         terminalView.stopTextSelectionMode();
@@ -165,6 +163,34 @@ public class TextSelectionCursorController implements CursorController {
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             mActionMode = terminalView.startActionMode(callback);
+            return;
+        }
+
+        if (terminalView.getTextSelectionToolbar() == TerminalView.TEXT_SELECTION_TOOLBAR_TOP) {
+            mActionMode = terminalView.startActionMode(new ActionMode.Callback() {
+                @Override
+                public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+                    return callback.onCreateActionMode(mode, menu);
+                }
+
+                @Override
+                public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+                    return false;
+                }
+
+                @Override
+                public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+                    return callback.onActionItemClicked(mode, item);
+                }
+
+                @Override
+                public void onDestroyActionMode(ActionMode mode) {
+                    // the user closed the bar (done button), so end the selection as well
+                    if (mode != mActionMode) return;
+                    mActionMode = null;
+                    if (isActive()) terminalView.post(terminalView::stopTextSelectionMode);
+                }
+            }, ActionMode.TYPE_PRIMARY);
             return;
         }
 
